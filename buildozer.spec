@@ -1,5 +1,5 @@
 [app]
-title = Katada
+title = Katada Calculator
 package.name = katadacalculator
 package.domain = org.katada
 source.dir = .
@@ -8,6 +8,7 @@ version = 1.0
 requirements = python3,kivy,pyjnius
 orientation = portrait
 fullscreen = 0
+icon.filename = %(source.dir)s/icon.png
 
 [buildozer]
 log_level = 2
