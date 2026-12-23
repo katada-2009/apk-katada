@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scientific Calculator</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#07271a;min-height:100vh;display:flex;justify-content:center}
+.calc{width:min(100vw,430px);padding:14px;background:linear-gradient(#0b3d27,#07271a)}
+.screen{background:#020d08;border:2px solid #14532d;border-radius:18px;min-height:150px;padding:18px;text-align:right;color:#fff;word-break:break-all}
+#expr{font-size:22px;color:#a7f3c7;min-height:30px}
+#res{font-size:54px;font-weight:bold;margin-top:18px}
+.bar{display:flex;justify-content:space-between;color:#4ade80;font-weight:bold;padding:12px 4px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+button{border:0;border-radius:13px;padding:17px 1px;font-size:16px;background:#14532d;color:#dcfce7;cursor:pointer}
+button:active{transform:scale(.95)}
+.num{background:#d9fbe7;color:#052e1b;font-size:22px;font-weight:bold}
+.op{background:#16a34a;color:#fff;font-size:21px;font-weight:bold}
+.ac{background:#15803d;color:#fff;font-weight:bold}
+.eq{background:#22c55e;color:#052e1b;font-size:26px;font-weight:bold;grid-column:span 2}
+.on{background:#4ade80;color:#052e1b;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="calc">
+<div class="screen"><div id="expr"></div><div id="res">0</div></div>
+<div class="bar"><span>Scientific Calculator</span><span id="mode">DEG</span></div>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+let e='',deg=true,inv=false,ans=0,just=false;
+const expr=document.getElementById('expr'),res=document.getElementById('res'),grid=document.getElementById('grid');
+let btns=[];
+function build(){
+ grid.innerHTML='';
+ btns=[
+ ['INV','INV'],['DEG','DEG'],[inv?'sin⁻¹':'sin','sin('],[inv?'cos⁻¹':'cos','cos('],[inv?'tan⁻¹':'tan','tan('],
+ [inv?'eˣ':'ln','ln('],[inv?'10ˣ':'log','log('],['1/x','^(-1)'],['eˣ','e^('],['x²','^2'],
+ ['√','√('],['(','('],[')',')'],['n!','!'],['÷','÷'],
+ ['7','7'],['8','8'],['9','9'],['×','×'],['AC','AC'],
+ ['4','4'],['5','5'],['6','6'],['−','-'],['DEL','DEL'],
+ ['1','1'],['2','2'],['3','3'],['+','+'],['ANS','ANS'],
+ ['0','0'],['.','.'],['EXP','×10^'],['=','=']
+ ];
+ btns.forEach(([label,val])=>{
+  const b=document.createElement('button');b.textContent=label;
+  if(/^[0-9.]$/.test(label))b.className='num';
+  else if('÷×−+'.includes(label))b.className='op';
+  else if(label==='AC')b.className='ac';
+  else if(label==='=')b.className='eq';
+  else if((label==='INV'&&inv)||(label==='DEG'&&deg))b.className='on';
+  b.onclick=()=>press(val);grid.appendChild(b);
+ });
+ document.getElementById('mode').textContent=deg?'DEG':'RAD';
+}
+function show(){expr.textContent=e;res.textContent=e?calc(e,true):'0'}
+function press(v){
+ if(v==='AC')e='';
+ else if(v==='DEL')e=e.slice(0,-1);
+ else if(v==='DEG'){deg=!deg;build()}
+ else if(v==='INV'){inv=!inv;build()}
+ else if(v==='='){let r=calc(e);if(r!=='Error'){ans=r;e=String(r);just=true}}
+ else{if(just&&/[0-9.(]/.test(v))e='';just=false;e+=v}
+ show();
+}
+function fact(n){if(n<0||n%1)return NaN;let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function calc(s,quiet){
+ try{
+  if(!s)return '0';
+  let t=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/ANS/g,'('+ans+')')
+   .replace(/√\(/g,'Math.sqrt(').replace(/\^/g,'**')
+   .replace(/(\d+(?:\.\d+)?|\))!/g,'fact($1)');
+  t=t.replace(/(?<![A-Za-z.])e(?![A-Za-z])/g,'Math.E');
+  const d=deg?Math.PI/180:1,rd=deg?180/Math.PI:1;
+  const sin=inv?x=>Math.asin(x)*rd:x=>Math.sin(x*d);
+  const cos=inv?x=>Math.acos(x)*rd:x=>Math.cos(x*d);
+  const tan=inv?x=>Math.atan(x)*rd:x=>Math.tan(x*d);
+  const ln=inv?x=>Math.exp(x):Math.log;
+  const log=inv?x=>Math.pow(10,x):Math.log10;
+  let r=new Function('sin','cos','tan','ln','log','fact','return('+t+')')(sin,cos,tan,ln,log,fact);
+  if(!isFinite(r))return quiet?'':'Error';
+  return Math.round(r*1e12)/1e12;
+ }catch{return quiet?'':'Error'}
+}
+build();show();
+</script>
+</body>
+</html>
