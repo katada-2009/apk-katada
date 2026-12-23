@@ -21,7 +21,8 @@ jobs:
         run: |
           sed -i 's/^requirements =.*/requirements = python3==3.11.9,kivy==2.3.0/' buildozer.spec
           sed -i '/^requirements =/a p4a.branch = v2024.01.21' buildozer.spec
-          yes | buildozer android debug
+                    set -o pipefail
+          yes | buildozer android debug 2>&1 | tail -n 80
       - uses: actions/upload-artifact@v4
         with:
           name: katada-apk
