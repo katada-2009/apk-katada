@@ -1,5 +1,9 @@
 name: Build APK
-on: [push, workflow_dispatch]
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -10,20 +14,16 @@ jobs:
           python-version: '3.11'
       - name: Install tools
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq \
-            --no-install-recommends \
-            openjdk-17-jdk-headless \
-            autoconf libtool libffi-dev
-          pip install -q buildozer==1.5.0 \
-            cython==0.29.33
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          pip install --upgrade pip
+          pip install buildozer cython==0.29.36
       - name: Build APK
         run: |
           sed -i 's/^requirements =.*/requirements = python3==3.11.9,kivy==2.3.0/' buildozer.spec
           sed -i '/^requirements =/a p4a.branch = v2024.01.21' buildozer.spec
-                    set -o pipefail
-          yes | buildozer android debug 2>&1 | tail -n 80
+          yes | buildozer android debug
       - uses: actions/upload-artifact@v4
         with:
-          name: katada-apk
+          name: app-debug
           path: bin/*.apk
