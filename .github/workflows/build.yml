@@ -15,7 +15,7 @@ jobs:
             openjdk-17-jdk autoconf libtool \
             pkg-config zlib1g-dev cmake \
             libffi-dev libssl-dev
-          pip install buildozer cython==0.29.33
+          pip install buildozer==1.5.0 cython==0.29.33
       - name: Build APK
         run: buildozer android debug
       - uses: actions/upload-artifact@v4
