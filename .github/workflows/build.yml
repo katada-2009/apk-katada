@@ -22,8 +22,11 @@ jobs:
         run: |
           sed -i 's/^requirements =.*/requirements = python3==3.11.9,kivy==2.3.0/' buildozer.spec
           sed -i '/^requirements =/a p4a.branch = v2024.01.21' buildozer.spec
+          sed -i 's/^# *android.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec
+          sed -i 's/^android.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec
+          grep -q '^android.build_tools_version' buildozer.spec || sed -i '/^requirements =/a android.build_tools_version = 34.0.0' buildozer.spec
           yes | buildozer android debug
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: bin/*.apk 
+          path: bin/*.apk
