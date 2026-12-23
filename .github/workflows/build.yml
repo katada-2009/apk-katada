@@ -18,7 +18,10 @@ jobs:
           pip install -q buildozer==1.5.0 \
             cython==0.29.33
       - name: Build APK
-        run: yes | buildozer android debug
+        run: |
+          sed -i 's/^requirements =.*/requirements = python3==3.11.9,kivy==2.3.0/' buildozer.spec
+          sed -i '/^requirements =/a p4a.branch = v2024.01.21' buildozer.spec
+          yes | buildozer android debug
       - uses: actions/upload-artifact@v4
         with:
           name: katada-apk
