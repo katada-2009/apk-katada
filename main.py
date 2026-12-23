@@ -1,34 +1,37 @@
 from kivy.app import App
 from kivy.uix.widget import Widget
+from kivy.graphics import Color, Rectangle, Line
 from kivy.clock import Clock
-import os
+from kivy.core.window import Window
+from kivy.core.text import Label as CoreLabel
+import random
 
-class MainApp(App):
-    def build(self):
-        Clock.schedule_once(self.open_webview, 0)
-        return Widget()
+Window.clearcolor = (1, 1, 1, 1)
 
-    def open_webview(self, dt):
-        from jnius import autoclass
-        from android.runnable import run_on_ui_thread
+class Game(Widget):
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.reset()
+        Clock.schedule_interval(self.update, 1/60)
+        Window.bind(on_key_down=self.key)
 
-        @run_on_ui_thread
-        def create():
-            PythonActivity = autoclass("org.kivy.android.PythonActivity")
-            WebView = autoclass("android.webkit.WebView")
-            activity = PythonActivity.mActivity
-            webview = WebView(activity)
-            settings = webview.getSettings()
-            settings.setJavaScriptEnabled(True)
-            settings.setDomStorageEnabled(True)
-            path = os.path.join(
-                os.path.dirname(os.path.abspath(__file__)),
-                "index.html"
-            )
-            webview.loadUrl("file://" + path)
-            activity.setContentView(webview)
+    def reset(self):
+        self.dino_y = 0
+        self.vel = 0
+        self.obstacles = []
+        self.score = 0
+        self.speed = 420
+        self.spawn = 1.2
+        self.over = False
+        self.leg = 0
 
-        create()
+    def key(self, win, key, *a):
+        if key == 32:
+            self.tap()
 
-if __name__ == "__main__":
-    MainApp().run()
+    def on_touch_down(self, touch):
+        self.tap()
+        return True
+
+    def tap(self):
+        if self.over:
