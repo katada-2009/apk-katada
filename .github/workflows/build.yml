@@ -22,12 +22,12 @@ jobs:
           pip install buildozer cython==0.29.36
       - name: Build APK
         run: |
-          sed -i 's/^requirements =.*/requirements = python3==3.11.9,kivy==2.3.0/' buildozer.spec
+          sed -i 's/^requirements =.*/requirements = python3==3.11.9,kivy==2.3.0,pyjnius/' buildozer.spec
           sed -i '/p4a.branch/d' buildozer.spec
-          sed -i '/^requirements =/a p4a.branch = v2024.01.21' buildozer.spec
+          sed -i '/^\[app\]/a p4a.branch = v2024.01.21' buildozer.spec
           sed -i '/build_tools_version/d' buildozer.spec
-          sed -i '/^requirements =/a android.build_tools_version = 34.0.0' buildozer.spec
-          grep -E 'requirements|p4a.branch|build_tools' buildozer.spec
+          sed -i '/^\[app\]/a android.build_tools_version = 34.0.0' buildozer.spec
+          grep -A5 '^\[app\]' buildozer.spec
           yes | buildozer android debug
       - uses: actions/upload-artifact@v4
         with:
